@@ -1,0 +1,23 @@
+// ============ Create these in Power BI: Modeling > New measure ============
+// Tables: fact_sales, dim_date, dim_product, dim_customer
+
+Total Sales      = SUM ( fact_sales[sales_amount] )
+Total Orders     = COUNTROWS ( fact_sales )
+Units Sold       = SUM ( fact_sales[quantity] )
+Avg Order Value  = DIVIDE ( [Total Sales], [Total Orders] )
+Active Customers = DISTINCTCOUNT ( fact_sales[customer_id] )
+Avg Discount %   = AVERAGE ( fact_sales[discount] )
+
+Sales PY         = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+YoY Growth %     = DIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )
+
+Sales Prev Month = CALCULATE ( [Total Sales], DATEADD ( dim_date[full_date], -1, MONTH ) )
+MoM Growth %     = DIVIDE ( [Total Sales] - [Sales Prev Month], [Sales Prev Month] )
+
+Sales YTD        = TOTALYTD ( [Total Sales], dim_date[full_date] )
+
+% of Total Sales = DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], ALL ( fact_sales ) ) )
+
+Top 10 Product Sales =
+    // use with the product_name field; set Top N filter = 10 by [Total Sales]
+    [Total Sales]

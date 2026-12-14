@@ -1,0 +1,31 @@
+product_id,product_name,category,list_price
+1,Electric Trimmer,Beauty,1402.25
+2,Face Serum,Beauty,898.68
+3,Hair Dryer,Beauty,1596.54
+4,Perfume 100ml,Beauty,2009.95
+5,Skincare Combo,Beauty,1799.44
+6,Business Strategy Book,Books,501.28
+7,Data Science Handbook,Books,900.4
+8,Python for Analysts,Books,754.76
+9,SQL Mastery Guide,Books,595.26
+10,Self-Growth Bestseller,Books,398.21
+11,Bluetooth Speaker,Electronics,1897.48
+12,Power Bank 20000mAh,Electronics,1500.8
+13,Smart Watch,Electronics,6012.09
+14,Webcam HD,Electronics,2203.88
+15,Wireless Earbuds,Electronics,2507.4
+16,Cotton T-Shirt,Fashion,597.82
+17,Denim Jacket,Fashion,2304.0
+18,Men's Running Shoes,Fashion,2802.08
+19,Sunglasses,Fashion,1301.47
+20,Women's Handbag,Fashion,1901.43
+21,Air Fryer,Home & Kitchen,4505.04
+22,Mixer Grinder,Home & Kitchen,3299.14
+23,Non-Stick Cookware Set,Home & Kitchen,2604.11
+24,Vacuum Cleaner,Home & Kitchen,6989.59
+25,Water Bottle Set,Home & Kitchen,800.05
+26,Badminton Racket,Sports,1201.02
+27,Cricket Bat,Sports,2893.79
+28,Dumbbell Set 10kg,Sports,1886.87
+29,Fitness Band,Sports,1999.69
+30,Yoga Mat,Sports,696.33
