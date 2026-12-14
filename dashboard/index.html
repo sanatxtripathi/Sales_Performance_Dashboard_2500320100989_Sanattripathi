@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7fc">
+  <title>Sales Performance Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f3f7fc;
+      --sidebar: #fff;
+      --card: #fff;
+      --ink: #193b70;
+      --muted: #7889a3;
+      --line: #e2eaf4;
+      --blue: #4778ef;
+      --blue-soft: #eaf2ff;
+      --teal: #17a6a6;
+      --shadow: 0 12px 32px rgba(37, 65, 107, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, select { font: inherit; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    aside {
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      padding: 27px 19px 24px;
+      min-height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 850; letter-spacing: 1.4px; }
+    .brand-mark { font-size: 20px; }
+    .brand-subtitle { margin: 5px 0 31px; color: var(--muted); font-size: 12px; }
+    .control-label, .filter-title, .eyebrow {
+      color: #647792;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+    .theme-select {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    nav { display: grid; gap: 5px; margin: 17px 0 21px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    nav button {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding: 10px 11px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #63758f;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    nav button:hover, nav button.active { background: #e9f6f7; color: #138c95; }
+    .nav-icon { width: 15px; text-align: center; }
+    .filters { display: grid; gap: 18px; }
+    .filter-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .filter-actions { display: flex; gap: 8px; }
+    .filter-actions button { padding: 0; border: 0; background: none; color: #7487a2; font-size: 10px; cursor: pointer; }
+    .filter-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .filter-option {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 6px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #526984;
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .filter-option input { width: 13px; height: 13px; margin: 0; accent-color: var(--teal); }
+    .filter-option span { overflow: hidden; text-overflow: ellipsis; }
+    main { min-width: 0; padding: 37px clamp(20px, 3.2vw, 52px) 48px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #30b5a9; }
+    .data-badge { border: 1px solid #f1dfa9; border-radius: 30px; background: #fff8df; color: #936916; padding: 8px 13px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    h1 { margin: 10px 0 3px; font-size: clamp(26px, 3vw, 36px); letter-spacing: -1.3px; line-height: 1.2; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 23px 0 20px; }
+    .kpi {
+      position: relative;
+      min-height: 128px;
+      padding: 21px 19px 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .kpi:before { content: ""; position: absolute; top: 0; left: 18px; width: 40px; height: 2px; background: var(--teal); }
+    .kpi:after { content: ""; position: absolute; right: -34px; bottom: -66px; width: 115px; height: 115px; border-radius: 50%; background: #f0f6ff; }
+    .kpi-label { position: relative; z-index: 1; color: #71819b; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .kpi-value { position: relative; z-index: 1; margin-top: 17px; color: var(--ink); font-size: clamp(22px, 2.2vw, 29px); font-weight: 800; letter-spacing: -.7px; }
+    .kpi-note { position: relative; z-index: 1; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .section-heading { margin: 3px 0 13px; font-size: 17px; letter-spacing: -.3px; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .charts { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+    .chart-card { min-width: 0; padding: 17px 19px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+    .chart-card.wide { grid-column: span 12; }
+    .chart-card.half { grid-column: span 6; }
+    .chart-card.third { grid-column: span 4; }
+    .chart-title { margin: 0 0 16px; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 800; }
+    .chart-title:before { content: ""; width: 3px; height: 16px; border-radius: 4px; background: #13a5b4; }
+    .chart-subtitle { margin: -11px 0 12px 12px; color: var(--muted); font-size: 10px; }
+    .chart { min-height: 250px; }
+    .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .gridline { stroke: #e1eaf5; stroke-width: 1; }
+    .axis-label { fill: #8192aa; font-size: 10px; }
+    .bar { fill: var(--blue); }
+    .bar:hover { fill: #285dda; }
+    .empty { display: grid; place-items: center; min-height: 180px; color: var(--muted); font-size: 13px; }
+    .rank-list { display: grid; gap: 12px; padding: 2px 0; }
+    .rank-row { display: grid; grid-template-columns: minmax(78px, 1.1fr) minmax(65px, 2fr) minmax(72px, auto); align-items: center; gap: 11px; }
+    .rank-name { overflow: hidden; color: #526984; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-track { height: 9px; overflow: hidden; border-radius: 20px; background: #edf2f8; }
+    .rank-fill { height: 100%; border-radius: inherit; background: var(--blue); }
+    .rank-value { color: #294a79; font-size: 10px; font-weight: 750; text-align: right; white-space: nowrap; }
+    .donut-wrap { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 17px; min-height: 190px; }
+    .donut { width: 145px; height: 145px; display: grid; place-items: center; border-radius: 50%; }
+    .donut-hole { width: 88px; height: 88px; display: grid; place-content: center; border-radius: 50%; background: var(--card); text-align: center; }
+    .donut-total { font-weight: 800; font-size: 13px; }
+    .donut-caption { color: var(--muted); font-size: 9px; }
+    .legend { display: grid; gap: 10px; }
+    .legend-item { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 8px; align-items: center; color: #60738e; font-size: 10px; }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 3px; }
+    .legend-value { color: #314f79; font-weight: 750; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: #7889a3; font-size: 9px; letter-spacing: .8px; text-transform: uppercase; }
+    td:last-child, th:last-child { text-align: right; }
+    .footer-note { margin: 16px 2px 0; color: #8090a6; font-size: 10px; }
+    .loading, .error { max-width: 600px; margin: 70px auto; padding: 22px; border-radius: 12px; background: var(--card); color: var(--muted); text-align: center; }
+    .error { color: #a53d3d; }
+    body.dark {
+      color-scheme: dark;
+      --page: #101927;
+      --sidebar: #121e2e;
+      --card: #172539;
+      --ink: #e0ebfb;
+      --muted: #91a2ba;
+      --line: #293a51;
+      --blue-soft: #203854;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .13);
+    }
+    body.dark .kpi:after { background: #1b2c43; }
+    body.dark .data-badge { background: #3a321d; border-color: #5d4c22; color: #f2ce75; }
+    body.dark .donut-hole { background: var(--card); }
+    body.dark .rank-track { background: #273951; }
+    body.dark nav button:hover, body.dark nav button.active { background: #173c46; }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 215px minmax(0, 1fr); }
+      aside { padding-right: 13px; padding-left: 13px; }
+      main { padding-right: 22px; padding-left: 22px; }
+      .chart-card.half { grid-column: span 12; }
+      .chart-card.third { grid-column: span 6; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .app { display: block; }
+      aside { min-height: 0; padding: 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand-subtitle { margin-bottom: 15px; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 0; padding-bottom: 12px; }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      main { padding: 22px 14px 32px; }
+      .topline { align-items: flex-start; }
+      .data-badge { max-width: 140px; white-space: normal; text-align: center; }
+      .kpis { gap: 9px; }
+      .kpi { min-height: 112px; padding: 17px 13px 12px; }
+      .chart-card { padding-right: 13px; padding-left: 13px; }
+      .chart-card.third { grid-column: span 12; }
+      .donut-wrap { grid-template-columns: 125px minmax(0, 1fr); gap: 10px; }
+      .donut { width: 120px; height: 120px; }
+      .donut-hole { width: 74px; height: 74px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="loading">Loading your sales data…</div>
+  <script>
+    const palette = ["#4778ef", "#19a5a3", "#f0a744", "#8c69dc", "#e36f7b", "#57a678", "#5b9bc8"];
+    const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+    const number = new Intl.NumberFormat("en-IN");
+    const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let rows = [];
+    let selected = {};
+
+    function sum(items, field) { return items.reduce((total, row) => total + row[field], 0); }
+    function unique(items, field) { return [...new Set(items.map(row => row[field]))].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true })); }
+    function group(items, keyFn) {
+      const groups = new Map();
+      for (const row of items) {
+        const key = keyFn(row);
+        const current = groups.get(key) || { name: key, sales: 0, orders: 0, quantity: 0 };
+        current.sales += row.sales;
+        current.orders += 1;
+        current.quantity += row.quantity;
+        groups.set(key, current);
+      }
+      return [...groups.values()];
+    }
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    function aggregate(filters) {
+      const selectedValues = (key) => [...document.querySelectorAll(`input[data-filter="${key}"]:checked`)].map(input => input.value);
+      for (const key of Object.keys(filters)) filters[key] = selectedValues(key);
+      return rows.filter(row =>
+        filters.region.includes(row.region) &&
+        filters.category.includes(row.category) &&
+        filters.year.includes(String(row.year)) &&
+        filters.payment.includes(row.paymentMethod)
+      );
+    }
+    function makeFilter(key, title, values) {
+      return `<div class="filter-group">
+        <div class="filter-heading"><span class="filter-title">${title}</span>
+          <span class="filter-actions"><button type="button" data-action="all" data-filter="${key}">All</button><button type="button" data-action="clear" data-filter="${key}">Clear</button></span>
+        </div>
+        <div class="filter-options">${values.map(value => `<label class="filter-option" title="${esc(value)}"><input type="checkbox" data-filter="${key}" value="${esc(value)}" checked><span>${esc(value)}</span></label>`).join("")}</div>
+      </div>`;
+    }
+    function shell(data) {
+      const start = data.map(row => row.date).sort()[0];
+      const end = data.map(row => row.date).sort().at(-1);
+      const years = unique(data, "year");
+      document.getElementById("app").outerHTML = `
+        <div class="app" id="app">
+          <aside>
+            <div class="brand"><span class="brand-mark">📊</span><span>SUPERSTORE</span></div>
+            <p class="brand-subtitle">Sales Intelligence Platform</p>
+            <label class="control-label" for="theme">Appearance</label>
+            <select class="theme-select" id="theme" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option></select>
+            <nav aria-label="Dashboard sections">
+              <button class="active" data-page="overview"><span class="nav-icon">▥</span>Overview</button>
+              <button data-page="sales"><span class="nav-icon">↗</span>Sales Analysis</button>
+              <button data-page="regions"><span class="nav-icon">◎</span>Regional Analysis</button>
+              <button data-page="products"><span class="nav-icon">▦</span>Product Analysis</button>
+              <button data-page="customers"><span class="nav-icon">◇</span>Customer Analysis</button>
+            </nav>
+            <div class="filters">
+              ${makeFilter("region", "Region", unique(data, "region"))}
+              ${makeFilter("category", "Category", unique(data, "category"))}
+              ${makeFilter("year", "Order year", years.map(String))}
+              ${makeFilter("payment", "Payment method", unique(data, "paymentMethod"))}
+            </div>
+          </aside>
+          <main>
+            <div class="topline">
+              <div class="eyebrow"><span class="live-dot"></span>Live analytics <span>/</span> Sales intelligence</div>
+              <div class="data-badge">● Actual project data · ${years[0]}–${years.at(-1)}</div>
+            </div>
+            <h1>Sales Performance Dashboard</h1>
+            <p class="subtitle">Retail &amp; e-commerce business intelligence</p>
+            <div class="kpis" id="kpis"></div>
+            <section class="page-view active" data-view="overview">
+              <h2 class="section-heading">Executive Overview</h2>
+              <div class="charts">
+                <article class="chart-card wide"><h3 class="chart-title">Monthly Sales Trend</h3><div class="chart-subtitle">Net sales by month · all selected filters</div><div class="chart" id="overview-trend"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Sales by Region</h3><div class="chart" id="overview-region"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Sales Share by Category</h3><div class="chart" id="overview-category"></div></article>
+                <article class="chart-card wide"><h3 class="chart-title">Top 10 Products</h3><div class="chart" id="overview-products"></div></article>
+              </div>
+            </section>
+            <section class="page-view" data-view="sales">
+              <h2 class="section-heading">Sales Analysis</h2>
+              <div class="charts">
+                <article class="chart-card wide"><h3 class="chart-title">Monthly Sales Trend</h3><div class="chart" id="sales-trend"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Sales by Payment Method</h3><div class="chart" id="sales-payment"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Monthly Sales Summary</h3><div class="chart table-wrap" id="sales-table"></div></article>
+              </div>
+            </section>
+            <section class="page-view" data-view="regions">
+              <h2 class="section-heading">Regional Analysis</h2>
+              <div class="charts">
+                <article class="chart-card half"><h3 class="chart-title">Sales by Region</h3><div class="chart" id="region-ranking"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Sales by State</h3><div class="chart" id="state-ranking"></div></article>
+              </div>
+            </section>
+            <section class="page-view" data-view="products">
+              <h2 class="section-heading">Product Analysis</h2>
+              <div class="charts">
+                <article class="chart-card half"><h3 class="chart-title">Top 10 Products by Sales</h3><div class="chart" id="product-ranking"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Sales by Category</h3><div class="chart" id="product-category"></div></article>
+              </div>
+            </section>
+            <section class="page-view" data-view="customers">
+              <h2 class="section-heading">Customer Analysis</h2>
+              <div class="charts">
+                <article class="chart-card half"><h3 class="chart-title">Top 10 Customers</h3><div class="chart" id="customer-ranking"></div></article>
+                <article class="chart-card half"><h3 class="chart-title">Sales by Region</h3><div class="chart" id="customer-region"></div></article>
+              </div>
+            </section>
+            <p class="footer-note">Source: cleaned project sales data · Revenue is net sales after discounts · Profit is not included in the source data</p>
+          </main>
+        </div>`;
+      document.getElementById("theme").addEventListener("change", event => document.body.classList.toggle("dark", event.target.value === "dark"));
+      document.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(item => item.classList.toggle("active", item === button));
+        document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.dataset.view === button.dataset.page));
+      }));
+      document.querySelectorAll(".filter-actions button").forEach(button => button.addEventListener("click", () => {
+        document.querySelectorAll(`input[data-filter="${button.dataset.filter}"]`).forEach(input => input.checked = button.dataset.action === "all");
+        render();
+      }));
+      document.querySelectorAll(".filters input").forEach(input => input.addEventListener("change", render));
+      render();
+    }
+    function makeRankList(items, limit = 10, valueField = "sales") {
+      const shown = items.sort((a, b) => b[valueField] - a[valueField]).slice(0, limit);
+      if (!shown.length) return `<div class="empty">No data for these filters.</div>`;
+      const max = shown[0][valueField] || 1;
+      return `<div class="rank-list">${shown.map((item, index) => `<div class="rank-row">
+        <span class="rank-name" title="${esc(item.name)}">${index + 1}. ${esc(item.name)}</span>
+        <span class="rank-track"><span class="rank-fill" style="display:block;width:${Math.max(1, item[valueField] / max * 100)}%;background:${palette[index % palette.length]}"></span></span>
+        <span class="rank-value">${currency.format(item[valueField])}</span>
+      </div>`).join("")}</div>`;
+    }
+    function makeDonut(items) {
+      const total = sum(items, "sales");
+      if (!total) return `<div class="empty">No data for these filters.</div>`;
+      let offset = 0;
+      const stops = items.map((item, i) => {
+        const start = offset;
+        offset += item.sales / total * 100;
+        return `${palette[i % palette.length]} ${start}% ${offset}%`;
+      });
+      return `<div class="donut-wrap">
+        <div class="donut" role="img" aria-label="Sales category share" style="background:conic-gradient(${stops.join(",")})"><div class="donut-hole"><span class="donut-total">${currency.format(total)}</span><span class="donut-caption">Total sales</span></div></div>
+        <div class="legend">${items.map((item, i) => `<div class="legend-item"><span class="legend-swatch" style="background:${palette[i % palette.length]}"></span><span>${esc(item.name)}</span><span class="legend-value">${(item.sales / total * 100).toFixed(1)}%</span></div>`).join("")}</div>
+      </div>`;
+    }
+    function makeMonthlyChart(items) {
+      const monthly = group(items, row => `${row.year}-${String(row.month).padStart(2, "0")}`);
+      monthly.sort((a, b) => a.name.localeCompare(b.name));
+      if (!monthly.length) return `<div class="empty">No data for these filters.</div>`;
+      const width = 1000, height = 265, left = 44, right = 10, top = 18, bottom = 39;
+      const chartWidth = width - left - right, chartHeight = height - top - bottom;
+      const max = Math.max(...monthly.map(row => row.sales), 1);
+      const step = chartWidth / monthly.length, barWidth = Math.max(2, step * .58);
+      const grid = [0, .25, .5, .75, 1].map(fraction => {
+        const y = top + chartHeight * (1 - fraction);
+        const label = fraction === 0 ? "0" : `${Math.round(max * fraction / 100000) / 10}L`;
+        return `<line class="gridline" x1="${left}" y1="${y}" x2="${width-right}" y2="${y}"></line><text class="axis-label" x="${left-7}" y="${y+3}" text-anchor="end">${label}</text>`;
+      }).join("");
+      const bars = monthly.map((row, i) => {
+        const barHeight = row.sales / max * chartHeight, x = left + i * step + (step - barWidth) / 2;
+        const label = row.name.slice(0, 4) + "-" + row.name.slice(5);
+        const tick = i % 3 === 0 || i === monthly.length - 1 ? `<text class="axis-label" x="${x+barWidth/2}" y="${height-12}" text-anchor="middle">${label}</text>` : "";
+        return `<rect class="bar" x="${x}" y="${top+chartHeight-barHeight}" width="${barWidth}" height="${barHeight}" rx="4"><title>${label}: ${currency.format(row.sales)}</title></rect>${tick}`;
+      }).join("");
+      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly net sales bar chart">${grid}${bars}</svg>`;
+    }
+    function setChart(id, html) { const element = document.getElementById(id); if (element) element.innerHTML = html; }
+    function render() {
+      const filtered = aggregate({ region: [], category: [], year: [], payment: [] });
+      const sales = sum(filtered, "sales");
+      const orders = filtered.length;
+      const units = sum(filtered, "quantity");
+      const activeCustomers = new Set(filtered.map(row => row.customerId)).size;
+      const average = orders ? sales / orders : 0;
+      const averageDiscount = orders ? sum(filtered, "discount") / orders * 100 : 0;
+      document.getElementById("kpis").innerHTML = [
+        ["Total Sales", currency.format(sales), "Net revenue after discounts"],
+        ["Total Orders", number.format(orders), "Order lines in selected period"],
+        ["Average Sale", currency.format(average), "Sales per order line"],
+        ["Units Sold", number.format(units), `${number.format(activeCustomers)} active customers · ${averageDiscount.toFixed(1)}% avg discount`]
+      ].map(([label, value, note]) => `<article class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-note">${note}</div></article>`).join("");
+
+      const regions = group(filtered, row => row.region);
+      const categories = group(filtered, row => row.category).sort((a, b) => b.sales - a.sales);
+      const products = group(filtered, row => row.productName);
+      const payments = group(filtered, row => row.paymentMethod);
+      const states = group(filtered, row => row.state);
+      const customerNames = new Map(filtered.map(row => [row.customerId, row.customerName]));
+      const customers = group(filtered, row => row.customerId);
+      customers.forEach(customer => customer.name = customerNames.get(customer.name));
+      const monthly = group(filtered, row => `${row.year}-${String(row.month).padStart(2, "0")}`).sort((a, b) => b.name.localeCompare(a.name)).slice(0, 12);
+
+      setChart("overview-trend", makeMonthlyChart(filtered));
+      setChart("overview-region", makeRankList(regions, 10));
+      setChart("overview-category", makeDonut(categories));
+      setChart("overview-products", makeRankList(products, 10));
+      setChart("sales-trend", makeMonthlyChart(filtered));
+      setChart("sales-payment", makeDonut(payments));
+      setChart("sales-table", monthly.length ? `<table><thead><tr><th>Month</th><th>Orders</th><th>Sales</th></tr></thead><tbody>${monthly.map(item => `<tr><td>${esc(monthLabels[Number(item.name.slice(5)) - 1])} ${item.name.slice(0, 4)}</td><td>${number.format(item.orders)}</td><td>${currency.format(item.sales)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No data for these filters.</div>`);
+      setChart("region-ranking", makeRankList(regions, 10));
+      setChart("state-ranking", makeRankList(states, 10));
+      setChart("product-ranking", makeRankList(products, 10));
+      setChart("product-category", makeDonut(categories));
+      setChart("customer-ranking", makeRankList(customers, 10));
+      setChart("customer-region", makeRankList(regions, 10));
+    }
+    fetch("/api/data").then(response => {
+      if (!response.ok) throw new Error(`Data request failed (${response.status}).`);
+      return response.json();
+    }).then(data => {
+      if (!Array.isArray(data) || data.length === 0) throw new Error("No sales records were found in data/clean.");
+      rows = data;
+      shell(rows);
+    }).catch(error => {
+      document.getElementById("app").className = "error";
+      document.getElementById("app").textContent = `Could not load the dashboard: ${error.message} Check the terminal output and data/clean CSV files.`;
+    });
+  </script>
+</body>
+</html>

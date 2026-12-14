@@ -39,10 +39,16 @@ Sales_Performance_Dashboard/
 1. `pip install pandas numpy matplotlib`
 2. `python python/clean_sales.py` → creates `data/clean/*.csv` and the data-quality report
 3. `python python/analysis_and_reconcile.py` → KPIs, insights, charts, diagram
-4. (Optional) In Oracle: run `sql/01_ddl.sql`, load CSVs (see `02_load_sqlldr.sql`), then `03_queries.sql` and `04_views.sql`
-5. In Power BI Desktop: follow `docs/03_powerbi_build_guide.md`
-6. Fill `reports/reconciliation_checklist.md` and `docs/02_test_cases.md`
+4. To open the interactive local web dashboard, run `python dashboard/server.py`, then visit `http://127.0.0.1:8000` in your browser. It uses the cleaned CSVs in `data/clean/`; no extra packages are required.
+5. (Optional) In Oracle: run `sql/01_ddl.sql`, load CSVs (see `02_load_sqlldr.sql`), then `03_queries.sql` and `04_views.sql`
+6. In Power BI Desktop: follow `docs/03_powerbi_build_guide.md`
+7. Fill `reports/reconciliation_checklist.md` and `docs/02_test_cases.md`
 
+## Deploy online (Render)
+The repository includes a Render Blueprint in `render.yaml`. In Render, choose **New → Blueprint**, connect
+this GitHub repository, and approve the `sales-performance-dashboard` web service. Render will build and start
+the app automatically; use the `onrender.com` URL it provides. The app serves the cleaned CSV data in
+`data/clean/`, so anyone with the public URL can view those sales records. No extra Python packages are required.
 
 ## Scope note (Oracle)
 The Oracle SQL scripts in `sql/` (DDL, load instructions, 12 analytical queries, 4 views) are complete and written for
