@@ -2,6 +2,7 @@ services:
   - type: web
     name: sales-performance-dashboard
     runtime: python
+    plan: free
     buildCommand: python -m py_compile dashboard/server.py
     startCommand: python dashboard/server.py
     healthCheckPath: /
